@@ -1,0 +1,6 @@
+.venv/
+.chroma/
+__pycache__/
+.DS_Store
+.claude/
+docs/**/*.pdf
