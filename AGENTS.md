@@ -83,6 +83,8 @@ Agreed so that the frontend and the pipeline can be built in parallel. Do not ch
 
 - `main` always works. Nobody commits to it directly.
 - One branch per person: `oriol` and `aleix`. Each works only on their own branch.
-- Before editing, bring `main` into your branch: `git switch main && git pull && git switch <your-branch> && git merge main`.
+- Every time, before editing, bring `main` into your branch:
+  - Oriol: `git switch main && git pull && git switch oriol && git merge main`
+  - Aleix: `git switch main && git pull && git switch aleix && git merge main`
 - As soon as a piece works (a function, a screen), open a Pull Request from your branch to `main`;
   the other member reads it and merges it. Small and frequent merges, never days of work at once.
