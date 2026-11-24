@@ -1,1 +1,86 @@
-[]
+[
+  {
+    "id": "q01",
+    "document": "74LS157.pdf",
+    "question": "What happens to the outputs when the Enable input is HIGH?",
+    "answerable": true,
+    "expected_answer": "All outputs are forced LOW regardless of the other inputs.",
+    "expected_pages": [2]
+  },
+  {
+  "id": "q02",
+  "document": "74LS157.pdf",
+  "question": "Which pins are VCC and GND on the 74LS157?",
+  "answerable": true,
+  "expected_answer": "VCC is pin 16 and GND is pin 8.",
+  "expected_pages": [1]
+},
+{
+  "id": "q03",
+  "document": "74LS157.pdf",
+  "question": "What is the maximum propagation delay from a data input to an output at 25 °C?",
+  "answerable": true,
+  "expected_answer": "14 ns for both LOW-to-HIGH and HIGH-to-LOW output transitions, tested at VCC = 5.0 V with a 15 pF load.",
+  "expected_pages": [3]
+},
+{
+  "id": "q04",
+  "document": "74LS157.pdf",
+  "question": "What is the guaranteed supply voltage range for the commercial 74LS157?",
+  "answerable": true,
+  "expected_answer": "4.75 V to 5.25 V, with a typical supply voltage of 5.0 V.",
+  "expected_pages": [2]
+},
+{
+  "id": "q05",
+  "document": "74LS157.pdf",
+  "question": "What package types do the N and D suffixes indicate for the 74LS157?",
+  "answerable": true,
+  "expected_answer": "N indicates a plastic dual in-line package (DIP), and D indicates a small-outline integrated circuit (SOIC) package.",
+  "expected_pages": [1]
+},
+{
+  "id": "q06",
+  "document": "74LS157.pdf",
+  "question": "When the Enable input is LOW, which data source is selected for each state of the Select input?",
+  "answerable": true,
+  "expected_answer": "Select LOW routes source 0 to the outputs. Select HIGH routes source 1 to the outputs.",
+  "expected_pages": [2]
+},
+{
+  "id": "q07",
+  "document": "74LS157.pdf",
+  "question": "What is the operating ambient temperature range for the commercial 74LS157?",
+  "answerable": true,
+  "expected_answer": "0 °C to 70 °C.",
+  "expected_pages": [2]
+},
+{
+  "id": "q08",
+  "document": "74LS157.pdf",
+  "question": "How many bits of data can the 74LS157 select from its two sources?",
+  "answerable": true,
+  "expected_answer": "It selects four bits of data from two sources.",
+  "expected_pages": [1, 2]
+},
+{
+  "id": "q09",
+  "document": "74LS157.pdf",
+  "question": "How many transistors are inside the 74LS157?",
+  "answerable": false,
+  "expected_answer": null,
+  "expected_pages": []
+},
+{
+  "id": "q10",
+  "document": "74LS157.pdf",
+  "question": "What is the manufacturing cost per unit of the 74LS157?",
+  "answerable": false,
+  "expected_answer": null,
+  "expected_pages": []
+}
+
+
+
+
+]
