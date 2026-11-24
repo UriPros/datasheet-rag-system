@@ -48,7 +48,8 @@ ollama pull qwen3.5:4b-q4_K_M
   - `ingest.py`: PDF -> pages -> chunks.
   - `retrieve.py`: embeddings, vector database, search (TODO).
   - `generate.py`: prompts, answers, welcome summary (TODO).
-- `app.py`: Streamlit frontend (TODO).
+- `app.py` + `ui/`: Streamlit frontend (TODO). Read `docs/ui-guide.md` before touching them:
+  it has the agreed layout, code structure, states and an `app.py` template.
 - `experiments/`: benchmark questions, Hit@k script, experiments 1-3 (TODO).
 - `docs/`: statement; `docs/examples/`: test PDFs.
 
@@ -81,6 +82,7 @@ Agreed so that the frontend and the pipeline can be built in parallel. Do not ch
 ## Git workflow
 
 - `main` always works. Nobody commits to it directly.
-- One short branch per task (`ingest`, `app`, `benchmark`...), created from an up-to-date `main`.
-- When a task works, open a Pull Request on GitHub; the other member reads it and merges it.
-- After a merge, update your own branch: `git switch main && git pull && git switch <branch> && git merge main`.
+- One branch per person: `oriol` and `aleix`. Each works only on their own branch.
+- Before editing, bring `main` into your branch: `git switch main && git pull && git switch <your-branch> && git merge main`.
+- As soon as a piece works (a function, a screen), open a Pull Request from your branch to `main`;
+  the other member reads it and merges it. Small and frequent merges, never days of work at once.
