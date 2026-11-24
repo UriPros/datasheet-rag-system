@@ -50,7 +50,7 @@ ollama pull qwen3.5:4b-q4_K_M
   - `generate.py`: prompts, answers, welcome summary (TODO).
 - `app.py`: Streamlit frontend (TODO).
 - `experiments/`: benchmark questions, Hit@k script, experiments 1-3 (TODO).
-- `docs/`: statement; `docs/examples/`: test PDFs (not committed).
+- `docs/`: statement; `docs/examples/`: test PDFs.
 
 ## Data contracts between modules
 
@@ -77,3 +77,10 @@ Agreed so that the frontend and the pipeline can be built in parallel. Do not ch
 - Oriol: the pipeline in `rag/`.
 - Aleix: `app.py` and the benchmark in `experiments/`.
 - Touch the other person's files only if they agree. `git pull` before starting.
+
+## Git workflow
+
+- `main` always works. Nobody commits to it directly.
+- One short branch per task (`ingest`, `app`, `benchmark`...), created from an up-to-date `main`.
+- When a task works, open a Pull Request on GitHub; the other member reads it and merges it.
+- After a merge, update your own branch: `git switch main && git pull && git switch <branch> && git merge main`.
