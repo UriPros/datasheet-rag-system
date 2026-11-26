@@ -51,6 +51,8 @@ ollama pull qwen3.5:4b-q4_K_M
   - `summarizer.py`: welcome message covering the whole document.
   - `answerer.py`: answer from the retrieved chunks, or say the document does not say it.
   - `prompts.py`: every instruction text sent to the LLM (edit prompts here only).
+  - `errors.py`: errors the user must see. All inherit from `LSDatasheetError`, so the
+    interface can catch them with a single `except LSDatasheetError`.
 - `app.py` + `ui/` (`state.py`, `styles.py`, `sidebar.py`, `upload.py`, `chat.py`): Streamlit frontend.
   Read `ui/ui-guide.md` before touching them: it has the agreed layout, code structure, states
   and an `app.py` template.
