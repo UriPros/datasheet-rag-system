@@ -8,9 +8,9 @@ prompt on the spot: keeping every parameter here makes that a one-line change.
 EXAMPLES_DIR = "docs/examples"
 CHROMA_DIR = ".chroma"
 
-# Chunking (chosen and justified in experiment 2)
-CHUNK_SIZE = None
-CHUNK_OVERLAP = None
+# Chunking, counted in words (provisional values until experiment 2 picks the best ones)
+CHUNK_SIZE = 200
+CHUNK_OVERLAP = 40
 
 # Embedding model (chosen in experiment 1)
 EMBEDDING_MODEL = None
