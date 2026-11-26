@@ -12,11 +12,14 @@ CHROMA_DIR = ".chroma"
 CHUNK_SIZE = 200
 CHUNK_OVERLAP = 40
 
-# Embedding model (chosen in experiment 1)
-EMBEDDING_MODEL = None
+# Embedding model (provisional until experiment 1 picks the best one)
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 # Retrieval
 TOP_K = 5
+
+# Documents loaded at the same time (to compare them); one more asks the user to remove one
+MAX_DOCUMENTS = 3
 
 # LLM (chosen in experiment 3)
 LLM_MODEL = "qwen3.5:4b-q4_K_M"  # vs qwen3.5:9b-q4_K_M in experiment 3

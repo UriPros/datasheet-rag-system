@@ -15,3 +15,7 @@ class NotAPDFError(LSDatasheetError):
 
 class NoTextError(LSDatasheetError):
     """The PDF has no extractable text (a scanned, image-only PDF)."""
+
+
+class TooManyDocumentsError(LSDatasheetError):
+    """MAX_DOCUMENTS PDFs are already loaded: the user must remove one first."""

@@ -8,7 +8,6 @@ def render_sidebar() -> UploadedFile | None:
     """Render the upload widget and return its current file."""
     with st.sidebar:
         st.title("LSDatasheet")
-        st.caption("UI preview · Use the bundled 74LS157.pdf")
         return st.file_uploader("Upload a PDF", type="pdf")
 
 
