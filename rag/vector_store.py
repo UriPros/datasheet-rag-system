@@ -4,10 +4,10 @@ Every PDF gets its own Chroma collection (its own "box"), so several documents c
 and compared without their chunks mixing. The database is emptied every time the app starts,
 so each session begins clean. At most MAX_DOCUMENTS are loaded at once: one more raises
 TooManyDocumentsError and the user chooses which one to remove with delete_document().
-Each collection remembers which embedding model indexed it, and retrieve() encodes the
+Each collection remembers which embedding model indexed it, and retrieve_chunks() encodes the
 question with that same model, because vectors from different models are not comparable.
 Contract: store_chunks(chunks, doc_name) -> None;
-          retrieve(question, doc_name, k) -> k chunks with page and text.
+          retrieve_chunks(question, doc_name, k) -> k chunks with page and text.
 """
 
 import sys

@@ -3,16 +3,10 @@
 import streamlit as st
 
 from config import TOP_K
+from rag.vector_store import retrieve_chunks
 from ui.state import reset_chat
 
-PREVIEW_QUESTION = "What happens to the outputs when the Enable input is HIGH?"
 
-
-def _preview_retrieve(question: str, k: int) -> list[dict]:
-    # TODO: replace with rag.retrieve.retrieve.
-    if question.strip().rstrip("?").casefold() == PREVIEW_QUESTION.rstrip("?").casefold():
-        return [chunk for chunk in st.session_state.chunks if chunk["page"] == 2][:k]
-    return []
 
 
 def _preview_answer(question: str, chunks: list[dict], history: list[dict]) -> dict:
@@ -40,7 +34,7 @@ def render_chat() -> None:
     title, actions = st.columns([4, 1], vertical_alignment="center")
     title.header(f"Chat with {state.doc_name}")
     actions.button("New chat", on_click=reset_chat)
-    st.caption(f"Example question · {PREVIEW_QUESTION}")
+
     for index, message in enumerate(state.messages):
         if message["role"] == "user":
             with st.container(key=f"user-message-{index}"):
@@ -50,7 +44,7 @@ def render_chat() -> None:
 
     question = st.chat_input("Ask about this document")
     if question and question.strip():
-        chunks = _preview_retrieve(question, TOP_K)
+        chunks = retrieve_chunks(question, state.doc_name, TOP_K)
         result = _preview_answer(question, chunks, state.messages)
         state.messages.extend([
             {"role": "user", "content": question, "pages": [], "chunks": []},
