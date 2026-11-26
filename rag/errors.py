@@ -1,0 +1,17 @@
+"""Errors the user must see.
+
+Every module in rag/ raises these, and the interface catches LSDatasheetError to show the
+message: one except covers every error, even the ones added later.
+"""
+
+
+class LSDatasheetError(Exception):
+    """Base class for every error that the interface shows to the user."""
+
+
+class NotAPDFError(LSDatasheetError):
+    """The file is not a valid PDF."""
+
+
+class NoTextError(LSDatasheetError):
+    """The PDF has no extractable text (a scanned, image-only PDF)."""
