@@ -106,7 +106,7 @@ The LLM replies in JSON with the answer, the numbers of the fragments it used, a
 | Optional | Tokens | Status |
 |---|---|---|
 | 6. Compare two documents | 4 | Done: up to `MAX_DOCUMENTS` PDFs per chat, one question searches all of them |
-| <SECOND OPTIONAL> | <TOKENS> | <STATUS> |
+| 2. Conversation memory | 1 | Done: the LLM receives the last `MAX_HISTORY` messages, so follow-up questions work |
 
 ## Evaluation
 

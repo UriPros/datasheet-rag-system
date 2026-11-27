@@ -28,7 +28,8 @@ cites the pages it used. Full statement: `docs/LSDatasheet.pdf`. Read it before 
 - This is graded, with an individual interview on the code. Explain the why of every change.
 - One idea at a time, with a concrete example and a short question to check it was understood.
   Base version first, optionals at the end. No side topics.
-- Give the code in the chat (whole piece, exact file and before → after). Oriol pastes it himself.
+- Give the code in the chat. For an existing function, only the lines that change (before → after,
+  and where they go), never the whole function. Whole files only for new files. Oriol pastes it himself.
   Do not edit project files unless he asks for it.
 - Do not run tests or scripts unless he asks for it.
 - Code style like `rag/chunker.py`: no type hints in `rag/`, one thing per line, clear loops,
@@ -55,7 +56,9 @@ ollama pull qwen3.5:4b-q4_K_M
 - `rag/`: finished and tested end to end with `qwen3.5:4b-q4_K_M`.
 - `ui/`: finished. Multi-chat like Claude/ChatGPT (`MAX_CHATS`), up to `MAX_DOCUMENTS` PDFs per
   chat, one question searches all the PDFs of the chat, cited sources per document and page.
-- `README.md`: written. The optional-features table still has a placeholder row.
+- Optional features: 5 tokens done (compare documents 4 + conversation memory 1). More tokens
+  (e.g. hybrid search) only if agreed with Aleix after the experiments.
+- `README.md`: written, including the optional-features table.
 - `experiments/`: NOT updated yet. The scripts still call the old functions and fail (see Pending).
 
 ## Structure
@@ -69,7 +72,8 @@ ollama pull qwen3.5:4b-q4_K_M
   - `vector_store.py`: embeddings, Chroma and search. One collection per chat and PDF
     (`chat-1-74LS157-pdf`); the limit of PDFs is counted per chat.
   - `summarizer.py`: welcome message (table of contents if there is one, map-reduce if not).
-  - `answerer.py`: numbers the chunks, the LLM cites fragment numbers, the code keeps only real ones.
+  - `answerer.py`: sends the last MAX_HISTORY messages and the numbered chunks; the LLM cites
+    fragment numbers and the code keeps only real ones.
   - `llm.py`: the prompts, the answer format and `ask_llm()`, the only function that calls Ollama.
   - `errors.py`: errors the user must see, all inheriting from `LSDatasheetError`.
 - `app.py`: page setup, CSS, `init_state()`, then `render_sidebar()` and `render_chat()`.
@@ -113,9 +117,7 @@ ollama pull qwen3.5:4b-q4_K_M
       `think=False`. `lfm3` does not accept `format=` (error 501): ask for the JSON in the prompt.
       Metrics: accuracy, abstention, latency (Hit@k does not depend on the LLM).
 - [ ] Fill `CHUNK_SIZE`, `CHUNK_OVERLAP` and `EMBEDDING_MODEL` in `config.py` with the winners.
-- [ ] Optional features: at least 5 tokens. Done: compare two documents (4). Still missing at
-      least 1 token (e.g. conversation memory with MAX_HISTORY, 1 token: `history` already
-      reaches `answer()` but is not used). Update the table in `README.md` when done.
+- [x] Optional features: 5 tokens (compare two documents 4, conversation memory 1).
 - [ ] Finish `experiments/results.md` (tables, hardware, error analysis). Known error for the
       analysis: "How many GPIO pins does the ESP32 have?" is answered as not found because the
       retrieved chunks do not contain it (embedding model / chunk size).
