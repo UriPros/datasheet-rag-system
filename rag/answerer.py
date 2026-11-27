@@ -1,8 +1,8 @@
-"""Answer a question from the retrieved chunks, citing their pages.
+"""Answer a question from the retrieved chunks, citing where each fact comes from.
 
 One LLM call gets the instructions, the chunks and the question. If the chunks do not contain
 the answer, the model says so instead of inventing one (abstention).
-Contract: answer(question, chunks, history) -> {"answer": "...", "pages": [3, 7]}
+Contract: answer(question, chunks, history) -> {"answer": "...", "sources": [cited chunks]}
 """
 
 import json
@@ -14,12 +14,16 @@ def _build_user_message(question, chunks):
     """Build the text of the "user" message: one line per chunk with its page, then the question."""
 
     lines = []
-    for chunk in chunks:
+    for i, chunk in enumerate(chunks):
+
+        number = i + 1
+        doc_name = chunk["doc"]
 
         page_number = chunk["page"]
         text = chunk["text"]
 
-        line = f"Page {page_number}: {text}"
+
+        line = f"[{number}] {doc_name}, page {page_number}: {text}"
         lines.append(line)
 
     # The question in last position, so the model knows what to answer
@@ -32,7 +36,7 @@ def _build_user_message(question, chunks):
 
 
 def answer(question, chunks, history):
-    """Answer the question from the chunks and return {"answer": "...", "pages": [3, 7]}.
+    """Answer the question from the chunks and return {"answer": "...", "sources": [cited chunks]}. 
 
     The prompt asks the model to cite only the pages it used; the code checks it.
     """
@@ -44,20 +48,21 @@ def answer(question, chunks, history):
 
     result = json.loads(reply)
 
-    given_pages = []
-    for chunk in chunks:
-        given_pages.append(chunk["page"])
 
-    valid_pages = []
-    for page in result["pages"]:
-        if page in given_pages and page not in valid_pages:
-            valid_pages.append(page)
+    # Keep only numbers of real fragments, without repeats
+    sources = []
+    for source in result["sources"]:
+        if 1 <= source <= len(chunks):
 
+            chunk = chunks[source - 1]
 
-    # No real page cited (not found, or invented): show the model's not-found sentence
-    if len(valid_pages) == 0:
-        final_answer = {"answer": result["not_found"], "pages": []}
+            if chunk not in sources:
+                sources.append(chunk)
+
+    # No real fragment cited (not found, or invented): show the model's not-found sentence
+    if len(sources) == 0:
+        final_answer = {"answer": result["not_found"], "sources": []}
     else:
-        final_answer = {"answer": result["answer"], "pages": valid_pages}
+        final_answer = {"answer": result["answer"], "sources": sources}
 
     return final_answer
