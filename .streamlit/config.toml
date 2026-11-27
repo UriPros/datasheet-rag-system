@@ -1,0 +1,19 @@
+# Visual theme of LSDatasheet. Colours come from assets/logo.png.
+
+[theme]
+base = "light"
+primaryColor = "#0E86C7"              # logo light blue: buttons, links, focus
+backgroundColor = "#F7F9FC"           # main area
+secondaryBackgroundColor = "#EEF3FA"  # inputs, expanders, cards
+textColor = "#1F2937"
+borderColor = "#DCE3EE"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F6FB"
+
+[client]
+toolbarMode = "minimal"               # hide the developer menu

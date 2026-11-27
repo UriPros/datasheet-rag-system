@@ -18,8 +18,9 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 # Retrieval
 TOP_K = 5
 
-# Documents loaded at the same time (to compare them); one more asks the user to remove one
-MAX_DOCUMENTS = 3
+# Documents loaded at the same time
+MAX_DOCUMENTS = 3    # PDFs per conversation
+MAX_CHATS = 3        # open conversations at the same time
 
 # LLM (chosen in experiment 3)
 LLM_MODEL = "qwen3.5:4b-q4_K_M"  # vs qwen3.5:9b-q4_K_M in experiment 3

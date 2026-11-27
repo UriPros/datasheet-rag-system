@@ -1,24 +1,34 @@
-"""Streamlit entry point for uploading a PDF and chatting with it."""
+"""
+app.py — LSDatasheet · Entry point
+===================================
+Sets up the page and draws its two parts: the sidebar (the chats) and the active chat.
+PDF, embedding and LLM logic lives in rag/; the interface lives in ui/.
+"""
 
 import streamlit as st
 
-from ui.chat import render_chat, render_empty_state
-from ui.sidebar import render_document_card, render_sidebar
+from ui.chat import render_chat
+from ui.sidebar import render_sidebar
 from ui.state import init_state
-from ui.styles import CHAT_CSS
-from ui.upload import process_upload
+from ui.styles import CHAT_CSS, FOOTER_CSS
 
+# Page Configuration
 st.set_page_config(
-    page_title="LSDatasheet", page_icon=":material/description:", layout="wide"
+    page_title="LSDatasheet",
+    page_icon="docs/img/logo.png",
+    layout="wide"
 )
+
+# Global Styles (CSS)
 st.markdown(CHAT_CSS, unsafe_allow_html=True)
+
+# Session State Initialization
 init_state()
 
-uploaded = render_sidebar()
-process_upload(uploaded)
-render_document_card()
+# Sidebar: the list of chats
+render_sidebar()
 
-if st.session_state.doc_ready:
-    render_chat()
-else:
-    render_empty_state()
+# Main page: the active chat
+render_chat()
+
+st.markdown(FOOTER_CSS, unsafe_allow_html=True)

@@ -13,12 +13,26 @@ from rag.errors import LLMError
 # Rules sent as the "system" message with every question.
 # The last sentence is our own touch: football-style answers that keep the facts intact.
 SYSTEM_PROMPT = (
-    "You answer questions about a technical document using ONLY the fragments given. "
-    "Each fragment is one line that starts with its page number, like 'Page 3:'. "
-    "In 'pages', list only the page numbers of the fragments you actually used. "
-    "If the fragments do not contain the answer, set 'answer' to '' and 'pages' to [], without guessing. "
-    "Always fill 'not_found' with one short sentence saying that the document does not say it. "
+    "You answer questions about one or more technical documents using ONLY the fragments given. "
+
+    "Each fragment is one line that starts with its number, its document and its page, "
+    "like '[2] 74LS157.pdf, page 3:'. "
+    
+    "In 'sources', list only the numbers of the fragments you actually used. "
+    
+    "When the fragments come from several documents, say which document each fact comes from. "
+    
+    "If the question asks to compare, answer with a Markdown table, one column per document. "
+    
+    "If the fragments do not contain the answer, set 'answer' to '' and 'sources' to [], without guessing. "
+    
+    "Earlier messages of the conversation may come before the fragments: use them only to "
+    "understand follow-up questions like 'And for Timer1?'. The facts must come from the fragments. "
+    
+    "Always fill 'not_found' with one short sentence saying that the documents do not say it. "
+    
     "Answer in the same language as the question. "
+    
     "Write as an excited football radio commentator, using football metaphors "
     "(goals, offside, red cards, VAR, extra time...), but keep every number and fact exactly "
     "as in the fragments."
@@ -42,27 +56,30 @@ WELCOME_PROMPT = (
     "(goals, offside, red cards, VAR, extra time...) but do not invent any fact."
 )
 
-
 # Shape the model must follow in its reply (passed to Ollama as format=).
-# Example: {"answer": "4.75 V to 5.25 V", "pages": [2], "not_found": "Offside! Not in the document!"}
+# Example: {"answer": "4.75 V to 5.25 V", "sources": [1, 3], "not_found": "Offside! Not in the documents!"}
 ANSWER_FORMAT = {
     "type": "object",
     "properties": {
         "answer": {"type": "string"},
-        "pages": {"type": "array", "items": {"type": "integer"}},
+        "sources": {"type": "array", "items": {"type": "integer"}},
         "not_found": {"type": "string"},
     },
-    "required": ["answer", "pages", "not_found"],
+    "required": ["answer", "sources", "not_found"],
 }
 
-
-def ask_llm(prompt, text, format=None):
+def ask_llm(prompt, text, format=None, history=None):
     """Send the initial prompt and a text to the local LLM and return its reply as plain text."""
  
     messages = [
         {"role": "system", "content": prompt},
-        {"role": "user", "content": text},
     ]
+
+    # Earlier turns of the conversation, between the rules and the new question
+    if history is not None:
+        messages.extend(history)
+
+    messages.append({"role": "user", "content": text})
 
     # ConnectionError: Ollama is not running. ResponseError: the model is not downloaded.
     try:

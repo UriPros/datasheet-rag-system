@@ -1,14 +1,16 @@
 """Embed chunks, store them in the local vector database and search it.
 
-Every PDF gets its own Chroma collection (its own "box"), so several documents can be loaded
-and compared without their chunks mixing. The database is emptied every time the app starts,
-so each session begins clean. At most MAX_DOCUMENTS are loaded at once: one more raises
-TooManyDocumentsError and the user chooses which one to remove with delete_document().
+Every PDF of every chat gets its own Chroma collection (its own "box"), named after the chat
+and the file ("chat-1-74LS157-pdf"). So two chats can hold the same PDF without stepping on
+each other, and deleting a chat only deletes its own boxes. At most MAX_DOCUMENTS per chat:
+one more raises TooManyDocumentsError. The database is emptied every time the app starts.
 Each collection remembers which embedding model indexed it, and retrieve_chunks() encodes the
 question with that same model, because vectors from different models are not comparable.
-Contract: store_chunks(chunks, doc_name, model_name) -> None;
-          retrieve_chunks(question, doc_name, k) -> k chunks with page and text.
+Contract: store_chunks(chunks, chat_id, doc_name, model_name) -> None;
+          retrieve_chunks(question, chat_id, doc_name, k) -> k chunks with doc, page and text;
+          delete_document(chat_id, doc_name) / delete_chat(chat_id) / clear_all() -> None.
 """
+
 
 import chromadb
 from sentence_transformers import SentenceTransformer
@@ -36,17 +38,17 @@ def _get_model(model_name):
     return _models[model_name]
 
 
-def _collection_name(doc_name):
-    """Turn a file name into a valid collection name ("74LS157.pdf" -> "doc-74LS157-pdf").
+def _collection_name(chat_id, doc_name):
+    """Build the collection name of one PDF in one chat ("chat-1", "74LS157.pdf" -> "chat-1-74LS157-pdf").
 
     Chroma only accepts plain letters and digits in names, so every other character
-    (".", spaces, accents...) becomes "-". The "doc-" prefix makes the name start with a letter.
+    (".", spaces, accents...) becomes "-". The chat id in front keeps the chats apart.
     """
 
-    name = "doc-"
+    name = chat_id + "-"
 
     for char in doc_name:
-        #if char is ascii and letter or digit
+        # if char is ascii and letter or digit
         if char.isascii() and char.isalnum():
             name += char
         else:
@@ -61,32 +63,44 @@ def clear_all():
         _client.delete_collection(collection.name)
 
 
-def delete_document(doc_name):
-    """Delete one document, so there is room to upload another one."""
-    _client.delete_collection(_collection_name(doc_name))
+def delete_chat(chat_id):
+    """Delete every PDF of one chat."""
+
+    # The "-" matters: "chat-11-x" must not count as a collection of "chat-1"
+    prefix = chat_id + "-"
+
+    for collection in _client.list_collections():
+        if collection.name.startswith(prefix):
+            _client.delete_collection(collection.name)
 
 
-def store_chunks(chunks, doc_name, model_name=EMBEDDING_MODEL):
-    """Embed the chunks of one document and store them in its own collection."""
+def delete_document(chat_id, doc_name):
+    """Delete one PDF of one chat, so there is room to upload another one."""
+    document = _collection_name(chat_id, doc_name)
+    _client.delete_collection(document)
+
+
+def store_chunks(chunks, chat_id, doc_name, model_name=EMBEDDING_MODEL):
+    """Embed the chunks of one PDF and store them in its own collection, inside its chat."""
 
     #check that the model is correctly loaded
     model = _get_model(model_name)
 
-
-    # Names of the documents already loaded in this session.
-    existing_names = []
+    # Collections of this chat only. The limit is per chat
+    prefix = chat_id + "-"
+    chat_names = []
     for c in _client.list_collections():
-        existing_names.append(c.name)
+        if c.name.startswith(prefix):
+            chat_names.append(c.name)   # ["chat-1-74LS157-pdf", "chat-1-LM358-pdf"]
 
 
+    name = _collection_name(chat_id, doc_name)
 
-    name = _collection_name(doc_name)
-    if name in existing_names:
-        _client.delete_collection(name) # Same PDF again, so delete the old one
-        
-    elif len(existing_names) >= MAX_DOCUMENTS:
-        raise TooManyDocumentsError(f"You can load at most {MAX_DOCUMENTS} PDFs. Remove one first.")
+    if name in chat_names:
+        _client.delete_collection(name) # Same PDF again in this chat, so delete the old one
 
+    elif len(chat_names) >= MAX_DOCUMENTS:
+        raise TooManyDocumentsError(f"A chat can have at most {MAX_DOCUMENTS} PDFs. Remove one first.")
 
 
     # every collection has 4 items (of each chunk): ids, page, text, embeddings
@@ -99,7 +113,6 @@ def store_chunks(chunks, doc_name, model_name=EMBEDDING_MODEL):
         texts.append(chunk["text"])
     
     embeddings = model.encode(texts) # Turn every text into a vector with the embedding model.
-
 
 
     collection = _client.create_collection(
@@ -120,10 +133,11 @@ def store_chunks(chunks, doc_name, model_name=EMBEDDING_MODEL):
     )
 
 
-def retrieve_chunks(question, doc_name, k=TOP_K):
-    """Return the k chunks of the document most similar to the question, closest first."""
+def retrieve_chunks(question, chat_id, doc_name, k=TOP_K):
+    """Return the k chunks of one PDF of the chat most similar to the question, closest first."""
 
-    collection = _client.get_collection(_collection_name(doc_name))
+    document = _collection_name(chat_id, doc_name)
+    collection = _client.get_collection(document)
 
     # Encode the question with the same model that stored this document,
     # so the question vector and the chunk vectors are comparable.
@@ -140,7 +154,7 @@ def retrieve_chunks(question, doc_name, k=TOP_K):
     for i in range(len(texts)):
         page = pages[i]             # {"page": 3}
         page_number = page["page"]  # 3
-        k_chunks.append({"page": page_number, "text": texts[i]})
+        k_chunks.append({"doc": doc_name, "page": page_number, "text": texts[i]})
 
     return k_chunks
 
