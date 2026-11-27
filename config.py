@@ -25,3 +25,6 @@ MAX_DOCUMENTS = 3
 LLM_MODEL = "qwen3.5:4b-q4_K_M"  # vs qwen3.5:9b-q4_K_M in experiment 3
 TEMPERATURE = 0.1
 MAX_HISTORY = 5
+
+# Welcome summary (map-reduce): words per block
+SUMMARY_BLOCK_WORDS = 1000

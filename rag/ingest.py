@@ -4,10 +4,9 @@ Raises NotAPDFError when the file is not a PDF and NoTextError when it has no ex
 text (a scanned, image-only PDF), so the interface can show a clear message. No OCR: the
 statement only asks to detect image-only PDFs and tell the user.
 Splitting into chunks lives in chunker.py.
-Contract: load_pdf(source) -> [{"page": 1, "text": "..."}, ...], pages numbered from 1.
+Contract: load_pdf(source) -> [{"page": 1, "text": "..."}, ...], pages numbered from 1;
+          load_toc(source) -> ["Features", "Pinout", ...], or None if the PDF has no outline.
 """
-
-import sys
 
 import pymupdf
 
@@ -28,11 +27,11 @@ def load_pdf(source):
         else:
             doc = pymupdf.open(source)
     except Exception:
-        raise NotAPDFError("The file is not a valid PDF")
+        raise NotAPDFError("The file is not a valid PDF.")
 
     # check if the file opened is a PDF (and not a Word doc, etc.)
     if not doc.is_pdf:
-        raise NotAPDFError("The file is not a valid PDF")
+        raise NotAPDFError("The file is not a valid PDF.")
 
 
 
@@ -48,16 +47,45 @@ def load_pdf(source):
 
     full_text = "".join(texts).strip()
     if not full_text:
-        raise NoTextError("The PDF has no extractable text (it looks scanned)")
+        raise NoTextError("The PDF has no extractable text. It may be a scanned, image-only PDF.")
 
 
     doc.close()
 
-    
     return pages
 
 
-if __name__ == "__main__":
-    pages = load_pdf(sys.argv[1])
-    print(f"{len(pages)} pages")
-    print(pages[0]["text"][:300])
+
+def load_toc(source):
+    """Return the titles of the PDF's table of contents, or None if it has none.
+
+    Many PDFs carry an outline (the bookmarks in the viewer's side bar). summarizer.py uses
+    it to write the welcome message in one call, instead of summarising the whole text.
+    """
+
+    try:
+        if isinstance(source, bytes):
+            doc = pymupdf.open(stream=source)
+        else:
+            doc = pymupdf.open(source)
+    except Exception:
+        raise NotAPDFError("The file is not a valid PDF.")
+
+
+    # Get the table of contents
+    toc = doc.get_toc()
+    doc.close()
+
+    titles = []
+    for entry in toc:
+        level = entry[0]
+        title = entry[1]
+
+        # Only the main sections
+        if level <= 2:
+            titles.append(title)
+
+    if len(titles) == 0:
+        return None
+
+    return titles
