@@ -1,12 +1,13 @@
 """Answer a question from the retrieved chunks, citing where each fact comes from.
 
-One LLM call gets the instructions, the chunks and the question. If the chunks do not contain
-the answer, the model says so instead of inventing one (abstention).
+One LLM call gets the instructions, the last MAX_HISTORY messages, the chunks and the question. 
+If the chunks do not contain the answer, the model says so instead of inventing one (abstention).
 Contract: answer(question, chunks, history) -> {"answer": "...", "sources": [cited chunks]}
 """
 
 import json
 
+from config import MAX_HISTORY
 from rag.llm import ANSWER_FORMAT, SYSTEM_PROMPT, ask_llm
 
 
@@ -38,13 +39,16 @@ def _build_user_message(question, chunks):
 def answer(question, chunks, history):
     """Answer the question from the chunks and return {"answer": "...", "sources": [cited chunks]}. 
 
-    The prompt asks the model to cite only the pages it used; the code checks it.
+    The prompt asks the model to cite only the fragments it used; the code checks it.
     """
 
-    # history is not used yet (conversation memory is optional)
+    # Chat history (earlier messages)
+    earlier_messages = []
+    for message in history[-MAX_HISTORY:]:
+        earlier_messages.append({"role": message["role"], "content": message["content"]})
 
     user_message = _build_user_message(question, chunks)
-    reply = ask_llm(SYSTEM_PROMPT, user_message, format=ANSWER_FORMAT)
+    reply = ask_llm(SYSTEM_PROMPT, user_message, format=ANSWER_FORMAT, history=earlier_messages)
 
     result = json.loads(reply)
 
