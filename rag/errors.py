@@ -19,3 +19,11 @@ class NoTextError(LSDatasheetError):
 
 class TooManyDocumentsError(LSDatasheetError):
     """MAX_DOCUMENTS PDFs are already loaded: the user must remove one first."""
+
+
+class LLMError(LSDatasheetError):
+    """Ollama is not running, or the model is not downloaded."""
+
+
+class EmbeddingModelError(LSDatasheetError):
+    """The embedding model cannot be loaded (not downloaded yet and no internet)."""

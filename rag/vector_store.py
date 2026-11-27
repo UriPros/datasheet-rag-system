@@ -6,17 +6,15 @@ so each session begins clean. At most MAX_DOCUMENTS are loaded at once: one more
 TooManyDocumentsError and the user chooses which one to remove with delete_document().
 Each collection remembers which embedding model indexed it, and retrieve_chunks() encodes the
 question with that same model, because vectors from different models are not comparable.
-Contract: store_chunks(chunks, doc_name) -> None;
+Contract: store_chunks(chunks, doc_name, model_name) -> None;
           retrieve_chunks(question, doc_name, k) -> k chunks with page and text.
 """
-
-import sys
 
 import chromadb
 from sentence_transformers import SentenceTransformer
 
 from config import CHROMA_DIR, EMBEDDING_MODEL, MAX_DOCUMENTS, TOP_K
-from rag.errors import TooManyDocumentsError
+from rag.errors import EmbeddingModelError, TooManyDocumentsError
 
 # PersistentClient saves the database in CHROMA_DIR, on disk, as the statement asks.
 _client = chromadb.PersistentClient(path=CHROMA_DIR)
@@ -29,7 +27,11 @@ def _get_model(model_name):
     """Return the embedding model, loading it the first time it is used."""
 
     if model_name not in _models:
-        _models[model_name] = SentenceTransformer(model_name) # carrega el model d'embeddings
+        # The first time, the model is downloaded from the internet. Without it, OSError
+        try:
+            _models[model_name] = SentenceTransformer(model_name)
+        except OSError:
+            raise EmbeddingModelError(f"Cannot load the embedding model {model_name}. Check the internet connection.")
 
     return _models[model_name]
 
@@ -83,7 +85,7 @@ def store_chunks(chunks, doc_name, model_name=EMBEDDING_MODEL):
         _client.delete_collection(name) # Same PDF again, so delete the old one
         
     elif len(existing_names) >= MAX_DOCUMENTS:
-        raise TooManyDocumentsError(f"You can load at most {MAX_DOCUMENTS} PDFs: remove one first")
+        raise TooManyDocumentsError(f"You can load at most {MAX_DOCUMENTS} PDFs. Remove one first.")
 
 
 
@@ -147,15 +149,3 @@ def retrieve_chunks(question, doc_name, k=TOP_K):
 # Runs only once, when the app first imports this module (not on every Streamlit click),
 # so every session begins with an empty database.
 clear_all()
-
-
-if __name__ == "__main__":
-    # Test this module alone:
-    # python -m rag.vector_store docs/examples/74LS157.pdf "What is the propagation delay?"
-    from rag.chunker import chunk_pages
-    from rag.ingest import load_pdf
-
-    path, question = sys.argv[1], sys.argv[2]
-    store_chunks(chunk_pages(load_pdf(path)), path)
-    for chunk in retrieve_chunks(question, path):
-        print(f"page {chunk['page']}: {chunk['text'][:100]}")

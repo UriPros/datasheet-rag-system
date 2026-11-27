@@ -42,15 +42,17 @@ ollama pull qwen3.5:4b-q4_K_M
 
 ## Structure
 
-- `config.py`: every tunable parameter (chunk size, overlap, top-k, models, temperature, MAX_HISTORY).
+- `config.py`: every tunable parameter (chunk size, overlap, top-k, models, temperature,
+  MAX_HISTORY, MAX_DOCUMENTS, SUMMARY_BLOCK_WORDS).
   Never hard-code these elsewhere: in the interview we may have to change them on the spot.
-- `rag/`: the pipeline, one module per stage, listed in the order they run (TODO).
+- `rag/`: the pipeline, one module per stage, listed in the order they run.
   - `ingest.py`: validate the PDF and extract its text page by page.
   - `chunker.py`: split pages into chunks that keep their page number.
   - `vector_store.py`: embeddings, local vector database and search.
   - `summarizer.py`: welcome message covering the whole document.
   - `answerer.py`: answer from the retrieved chunks, or say the document does not say it.
-  - `prompts.py`: every instruction text sent to the LLM (edit prompts here only).
+  - `llm.py`: everything about the LLM: the prompts, the answer format and `ask_llm()`,
+    the only function that calls Ollama (edit prompts here only).
   - `errors.py`: errors the user must see. All inherit from `LSDatasheetError`, so the
     interface can catch them with a single `except LSDatasheetError`.
 - `app.py` + `ui/` (`state.py`, `styles.py`, `sidebar.py`, `upload.py`, `chat.py`): Streamlit frontend.
@@ -69,11 +71,12 @@ Agreed so that the frontend and the pipeline can be built in parallel. Do not ch
 
 | Function | Module | Returns |
 |---|---|---|
-| `load_pdf(path)` | `rag/ingest.py` | `[{"page": 1, "text": "..."}, ...]`, pages numbered from 1 |
-| `chunk_pages(pages)` | `rag/chunker.py` | `[{"page": 3, "text": "..."}, ...]` |
-| `index_chunks(chunks)` | `rag/vector_store.py` | nothing; stores the chunks in the vector database |
-| `retrieve(question, k)` | `rag/vector_store.py` | the k most similar chunks, each with `page` and `text` |
-| `answer(question, chunks, history)` | `rag/answerer.py` | `{"answer": "...", "pages": [3, 7]}` |
+| `load_pdf(source)` | `rag/ingest.py` | `[{"page": 1, "text": "..."}, ...]`, pages numbered from 1; `source` is a path or bytes |
+| `chunk_pages(pages, size, overlap)` | `rag/chunker.py` | `[{"page": 3, "text": "..."}, ...]` |
+| `store_chunks(chunks, doc_name, model_name)` | `rag/vector_store.py` | nothing; stores the chunks in the document's own collection |
+| `retrieve_chunks(question, doc_name, k)` | `rag/vector_store.py` | the k most similar chunks, each with `page` and `text` |
+| `delete_document(doc_name)` / `clear_all()` | `rag/vector_store.py` | nothing; removes one document / all of them |
+| `answer(question, chunks, history)` | `rag/answerer.py` | `{"answer": "...", "pages": [3, 7]}`; `pages` is `[]` when the document does not say it |
 | `summarize(pages)` | `rag/summarizer.py` | the welcome message, covering the whole document |
 
 ## Pending
@@ -82,7 +85,8 @@ Agreed changes not done yet. Ask the other member before doing the ones that tou
 
 - [ ] Update the imports in `experiments/compare_embeddings.py` and `experiments/compare_llms.py`
       to the new `rag/` modules: `ingest.chunk_pages` -> `chunker.chunk_pages`,
-      `retrieve.index_chunks` / `retrieve.retrieve` -> `vector_store.*`,
+      `retrieve.index_chunks` / `retrieve.retrieve` -> `vector_store.store_chunks` /
+      `vector_store.retrieve_chunks` (now with `doc_name`),
       `generate.answer` -> `answerer.answer`. Same for the `# TODO: replace with rag....`
       comments in `ui/upload.py` and `ui/chat.py`.
 - [ ] Delete `ui/__init__.py`, so that `rag/` and `ui/` work the same way (namespace packages,
@@ -90,12 +94,6 @@ Agreed changes not done yet. Ask the other member before doing the ones that tou
 - [ ] Optional: rename the experiments to `exp1_embeddings.py`, `exp2_chunking.py`,
       `exp3_llms.py` so their order is visible. `compare_llms.py` imports `compare_embeddings`:
       update that import too. Do it at least one day before the submission.
-- [ ] Contract gaps to agree on:
-      - Clear the vector database (or use one collection per document) before indexing a new
-        PDF, so chunks from different PDFs never mix.
-      - Give `chunk_pages` and `retrieve` optional parameters (chunk size, overlap, embedding
-        model) with defaults from `config.py`, so experiments can vary them without editing it.
-      - What `pages` contains when the model abstains (probably `[]`).
 - [ ] Fill `CHUNK_SIZE`, `CHUNK_OVERLAP` and `EMBEDDING_MODEL` in `config.py` with the winners
       of experiments 1 and 2.
 - [ ] Choose the optional features (at least 5 tokens) and write them here.
