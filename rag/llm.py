@@ -67,6 +67,11 @@ ANSWER_FORMAT = {
     "required": ["answer", "sources", "not_found"],
 }
 
+
+# Safety limit for one reply: a small model can get stuck inside the JSON and never stop
+MAX_REPLY_TOKENS = 1024
+
+
 def ask_llm(prompt, text, model, temperature, format=None, history=None):
     """Send the initial prompt and a text to the local LLM and return its reply as plain text."""
  
@@ -85,7 +90,7 @@ def ask_llm(prompt, text, model, temperature, format=None, history=None):
         response = ollama.chat(
             model=model,
             messages=messages,
-            options={"temperature": temperature},
+            options={"temperature": temperature, "num_predict": MAX_REPLY_TOKENS},
             think=False,
             format=format
         )

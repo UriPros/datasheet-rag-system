@@ -2,85 +2,118 @@
   {
     "id": "q01",
     "document": "74LS157.pdf",
+    "language": "en",
     "question": "What happens to the outputs when the Enable input is HIGH?",
     "answerable": true,
     "expected_answer": "All outputs are forced LOW regardless of the other inputs.",
     "expected_pages": [2]
   },
   {
-  "id": "q02",
-  "document": "74LS157.pdf",
-  "question": "Which pins are VCC and GND on the 74LS157?",
-  "answerable": true,
-  "expected_answer": "VCC is pin 16 and GND is pin 8.",
-  "expected_pages": [1]
-},
-{
-  "id": "q03",
-  "document": "74LS157.pdf",
-  "question": "What is the maximum propagation delay from a data input to an output at 25 °C?",
-  "answerable": true,
-  "expected_answer": "14 ns for both LOW-to-HIGH and HIGH-to-LOW output transitions, tested at VCC = 5.0 V with a 15 pF load.",
-  "expected_pages": [3]
-},
-{
-  "id": "q04",
-  "document": "74LS157.pdf",
-  "question": "What is the guaranteed supply voltage range for the commercial 74LS157?",
-  "answerable": true,
-  "expected_answer": "4.75 V to 5.25 V, with a typical supply voltage of 5.0 V.",
-  "expected_pages": [2]
-},
-{
-  "id": "q05",
-  "document": "74LS157.pdf",
-  "question": "What package types do the N and D suffixes indicate for the 74LS157?",
-  "answerable": true,
-  "expected_answer": "N indicates a plastic dual in-line package (DIP), and D indicates a small-outline integrated circuit (SOIC) package.",
-  "expected_pages": [1]
-},
-{
-  "id": "q06",
-  "document": "74LS157.pdf",
-  "question": "When the Enable input is LOW, which data source is selected for each state of the Select input?",
-  "answerable": true,
-  "expected_answer": "Select LOW routes source 0 to the outputs. Select HIGH routes source 1 to the outputs.",
-  "expected_pages": [2]
-},
-{
-  "id": "q07",
-  "document": "74LS157.pdf",
-  "question": "What is the operating ambient temperature range for the commercial 74LS157?",
-  "answerable": true,
-  "expected_answer": "0 °C to 70 °C.",
-  "expected_pages": [2]
-},
-{
-  "id": "q08",
-  "document": "74LS157.pdf",
-  "question": "How many bits of data can the 74LS157 select from its two sources?",
-  "answerable": true,
-  "expected_answer": "It selects four bits of data from two sources.",
-  "expected_pages": [1, 2]
-},
-{
-  "id": "q09",
-  "document": "74LS157.pdf",
-  "question": "How many transistors are inside the 74LS157?",
-  "answerable": false,
-  "expected_answer": null,
-  "expected_pages": []
-},
-{
-  "id": "q10",
-  "document": "74LS157.pdf",
-  "question": "What is the manufacturing cost per unit of the 74LS157?",
-  "answerable": false,
-  "expected_answer": null,
-  "expected_pages": []
-}
-
-
-
-
+    "id": "q02",
+    "document": "74LS157.pdf",
+    "language": "ca",
+    "question": "Quins pins són VCC i GND al 74LS157?",
+    "answerable": true,
+    "expected_answer": "VCC és el pin 16 i GND el pin 8.",
+    "expected_pages": [1]
+  },
+  {
+    "id": "q03",
+    "document": "74LS157.pdf",
+    "language": "es",
+    "question": "¿Cuál es el retardo de propagación máximo de una entrada de datos a una salida a 25 °C?",
+    "answerable": true,
+    "expected_answer": "14 ns tanto en la transición de LOW a HIGH como de HIGH a LOW, medido con VCC = 5.0 V y una carga de 15 pF.",
+    "expected_pages": [3]
+  },
+  {
+    "id": "q04",
+    "document": "74LS157.pdf",
+    "language": "en",
+    "question": "What is the guaranteed supply voltage range for the commercial 74LS157?",
+    "answerable": true,
+    "expected_answer": "4.75 V to 5.25 V, with a typical supply voltage of 5.0 V.",
+    "expected_pages": [2]
+  },
+  {
+    "id": "q05",
+    "document": "74LS157.pdf",
+    "language": "ca",
+    "question": "Quins tipus d'encapsulat indiquen els sufixos N i D del 74LS157?",
+    "answerable": true,
+    "expected_answer": "N indica un encapsulat de plàstic de doble fila (DIP) i D un encapsulat SOIC (small-outline).",
+    "expected_pages": [1]
+  },
+  {
+    "id": "q06",
+    "document": "74LS157.pdf",
+    "language": "es",
+    "question": "Cuando la entrada Enable está a nivel bajo, ¿qué fuente de datos se selecciona para cada estado de la entrada Select?",
+    "answerable": true,
+    "expected_answer": "Con Select en LOW pasa la fuente 0 a las salidas, y con Select en HIGH pasa la fuente 1.",
+    "expected_pages": [2]
+  },
+  {
+    "id": "q07",
+    "document": "74LS157.pdf",
+    "language": "en",
+    "question": "How much static electricity can the chip withstand?",
+    "answerable": true,
+    "expected_answer": "ESD protection above 3500 V.",
+    "expected_pages": [1]
+  },
+  {
+    "id": "q08",
+    "document": "74LS157.pdf",
+    "language": "ca",
+    "question": "Quin és el corrent d'alimentació màxim del 74LS157?",
+    "answerable": true,
+    "expected_answer": "16 mA, amb VCC = MAX.",
+    "expected_pages": [3]
+  },
+  {
+    "id": "q09",
+    "document": "74LS157.pdf",
+    "language": "es",
+    "question": "¿Qué tensión mínima necesita una entrada para considerarse nivel alto?",
+    "answerable": true,
+    "expected_answer": "2.0 V (tensión de entrada de nivel alto, VIH).",
+    "expected_pages": [3]
+  },
+  {
+    "id": "q10",
+    "document": "74LS157.pdf",
+    "language": "en",
+    "question": "Apart from selecting data, what else can this chip be used for?",
+    "answerable": true,
+    "expected_answer": "As a function generator: it can generate any four of the 16 functions of two variables.",
+    "expected_pages": [1, 2]
+  },
+  {
+    "id": "q11",
+    "document": "74LS157.pdf",
+    "language": "en",
+    "question": "How many transistors are inside the 74LS157?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_pages": []
+  },
+  {
+    "id": "q12",
+    "document": "74LS157.pdf",
+    "language": "ca",
+    "question": "Quin és el cost de fabricació per unitat del 74LS157?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_pages": []
+  },
+  {
+    "id": "q13",
+    "document": "74LS157.pdf",
+    "language": "es",
+    "question": "¿Cuál es la resistencia térmica del encapsulado del 74LS157?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_pages": []
+  }
 ]

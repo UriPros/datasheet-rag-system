@@ -59,7 +59,8 @@ ollama pull qwen3.5:4b-q4_K_M
 - Optional features: 5 tokens done (compare documents 4 + conversation memory 1). More tokens
   (e.g. hybrid search) only if agreed with Aleix after the experiments.
 - `README.md`: written, including the optional-features table.
-- `experiments/`: NOT updated yet. The scripts still call the old functions and fail (see Pending).
+- `experiments/`: rewritten from scratch on 2026-11-28 (code written, not run yet). The benchmark
+  has 13 questions (en/ca/es, 3 unanswerable).
 
 ## Structure
 
@@ -84,9 +85,17 @@ ollama pull qwen3.5:4b-q4_K_M
   - `chat.py`: draws the active chat (home screen, header with PDF chips and Add PDF, messages,
     sources, question box blocked while the chat has no PDF).
   - `styles.py`: custom CSS (chat bubbles). Theme colours in `.streamlit/config.toml`.
-- `experiments/`: `compare_embeddings.py`, `compare_chunking.py`, `compare_llms.py`
-  (experiments 1, 2 and 3, in this order: each keeps the winner of the previous one fixed),
-  `metrics.py` (Hit@k), `data/questions.json` (10 benchmark questions), `results.md`.
+- `experiments/`: run from the project root with `python -m experiments.<file>`.
+  - `common.py`: what the three experiments share (questions, `LANGUAGES`, `hit_at_k`,
+    indexing the PDFs, the retrieval run and the tables of experiments 1 and 2).
+  - `exp1_embeddings.py`, `exp2_chunking.py`, `exp3_llms.py`: experiments 1, 2 and 3, in this
+    order (each keeps the winner of the previous one fixed, read from `config.py`). They import
+    from `common.py` and `rag/`, never from each other. Imports are `from rag.x import y`.
+  - `exp3_llms.py` has two steps: collect answers into `data/exp3_answers.json`, grade them by
+    hand, then `score`.
+  - `data/questions.json`: 13 benchmark questions with `id`, `document`, `language`, `question`,
+    `answerable`, `expected_answer` (same language as the question), `expected_pages`.
+  - `results.md`: tables of the three experiments, hardware and error analysis.
 - `docs/`: statement, `examples/` (test PDFs), `img/` (logos).
 - `rag/` and `ui/` have no `__init__.py` (namespace packages).
 
@@ -100,29 +109,25 @@ ollama pull qwen3.5:4b-q4_K_M
 | `store_chunks(chunks, chat_id, doc_name, model_name)` | `rag/vector_store.py` | nothing; stores the chunks in the collection of that chat and PDF |
 | `retrieve_chunks(question, chat_id, doc_name, k)` | `rag/vector_store.py` | the k most similar chunks, each with `doc`, `page` and `text` |
 | `delete_document(chat_id, doc_name)` / `delete_chat(chat_id)` / `clear_all()` | `rag/vector_store.py` | nothing; removes one PDF / one chat / everything |
-| `answer(question, chunks, history)` | `rag/answerer.py` | `{"answer": "...", "sources": [cited chunks]}`; `sources` is `[]` when the documents do not say it |
+| `answer(question, chunks, history, model, temperature)` | `rag/answerer.py` | `{"answer": "...", "sources": [cited chunks]}`; `sources` is `[]` when the documents do not say it |
 | `summarize(pages, toc)` | `rag/summarizer.py` | the welcome message, covering the whole document |
 
 ## Pending
 
-- [ ] Update the experiments to the current `rag/` functions:
-      `compare_embeddings.py` and `compare_llms.py` still import old modules (`rag.retrieve`,
-      `rag.generate`). They must use `chunker.chunk_pages`, `vector_store.store_chunks` /
-      `retrieve_chunks` (with a `chat_id`, e.g. `"experiment"`, before `doc_name`) and
-      `answerer.answer`, which now returns `sources` instead of `pages`.
-- [ ] Experiment 1: at least 3 embedding models, one multilingual (students ask in Catalan or
-      Spanish). Add questions in Catalan or Spanish to the benchmark. Report Hit@3, Hit@5, latency.
-- [ ] Experiment 2: at least 2 chunking configurations with the winning model. Hit@3, Hit@5.
+- [x] Rewrite the experiments from scratch (`common.py` + `exp1/2/3`), 13-question benchmark.
+- [ ] Run experiment 1: all-MiniLM-L6-v2 (small, fast) vs BAAI/bge-small-en-v1.5 (retrieval)
+      vs BAAI/bge-m3 (multilingual). Then put the winner in `EMBEDDING_MODEL`.
+- [ ] Run experiment 2: chunks of 100/200/400 words (overlap 20%). Then put the winner in
+      `CHUNK_SIZE` and `CHUNK_OVERLAP`.
 - [ ] Experiment 3: `qwen3.5:4b-q4_K_M` vs `ibm/granite4.1:3b` vs `lfm3:1.7b`, all with
-      `think=False`. `lfm3` does not accept `format=` (error 501): ask for the JSON in the prompt.
+      `think=False`. `lfm3` does not accept `format=` (error 501): `answer()` always sends it,
+      so `rag/` needs a change before lfm3 can answer (until then its answers are saved as errors).
       Metrics: accuracy, abstention, latency (Hit@k does not depend on the LLM).
-- [ ] Fill `CHUNK_SIZE`, `CHUNK_OVERLAP` and `EMBEDDING_MODEL` in `config.py` with the winners.
+- [ ] Update the comment of `LLM_MODEL` in `config.py` (it still says "vs qwen3.5:9b").
 - [x] Optional features: 5 tokens (compare two documents 4, conversation memory 1).
 - [ ] Finish `experiments/results.md` (tables, hardware, error analysis). Known error for the
       analysis: "How many GPIO pins does the ESP32 have?" is answered as not found because the
       retrieved chunks do not contain it (embedding model / chunk size).
-- [ ] Optional: rename the experiments to `exp1_embeddings.py`, `exp2_chunking.py`,
-      `exp3_llms.py`. `compare_llms.py` imports `compare_embeddings`: update that import too.
 
 ## Code conventions
 
