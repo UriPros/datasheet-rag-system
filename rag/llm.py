@@ -6,7 +6,6 @@ this file is the single place to change them. ask_llm() is the only function tha
 
 import ollama
 
-from config import LLM_MODEL, TEMPERATURE
 from rag.errors import LLMError
 
 
@@ -68,7 +67,7 @@ ANSWER_FORMAT = {
     "required": ["answer", "sources", "not_found"],
 }
 
-def ask_llm(prompt, text, format=None, history=None):
+def ask_llm(prompt, text, model, temperature, format=None, history=None):
     """Send the initial prompt and a text to the local LLM and return its reply as plain text."""
  
     messages = [
@@ -84,14 +83,14 @@ def ask_llm(prompt, text, format=None, history=None):
     # ConnectionError: Ollama is not running. ResponseError: the model is not downloaded.
     try:
         response = ollama.chat(
-            model=LLM_MODEL,
+            model=model,
             messages=messages,
-            options={"temperature": TEMPERATURE},
+            options={"temperature": temperature},
             think=False,
             format=format
         )
     except (ConnectionError, ollama.ResponseError):
-        raise LLMError(f"Cannot reach the model {LLM_MODEL}. Is Ollama running?")
+        raise LLMError(f"Cannot reach the model {model}. Is Ollama running?")
 
     reply = response.message.content
 

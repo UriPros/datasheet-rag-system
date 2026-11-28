@@ -2,12 +2,12 @@
 
 One LLM call gets the instructions, the last MAX_HISTORY messages, the chunks and the question. 
 If the chunks do not contain the answer, the model says so instead of inventing one (abstention).
-Contract: answer(question, chunks, history) -> {"answer": "...", "sources": [cited chunks]}
+Contract: answer(question, chunks, history, model, temperature) -> {"answer": "...", "sources": [cited chunks]}
 """
 
 import json
 
-from config import MAX_HISTORY
+from config import LLM_MODEL, MAX_HISTORY, TEMPERATURE
 from rag.llm import ANSWER_FORMAT, SYSTEM_PROMPT, ask_llm
 
 
@@ -36,7 +36,7 @@ def _build_user_message(question, chunks):
 
 
 
-def answer(question, chunks, history):
+def answer(question, chunks, history, model=LLM_MODEL, temperature=TEMPERATURE):
     """Answer the question from the chunks and return {"answer": "...", "sources": [cited chunks]}. 
 
     The prompt asks the model to cite only the fragments it used; the code checks it.
@@ -48,7 +48,7 @@ def answer(question, chunks, history):
         earlier_messages.append({"role": message["role"], "content": message["content"]})
 
     user_message = _build_user_message(question, chunks)
-    reply = ask_llm(SYSTEM_PROMPT, user_message, format=ANSWER_FORMAT, history=earlier_messages)
+    reply = ask_llm(SYSTEM_PROMPT, user_message, model, temperature, format=ANSWER_FORMAT, history=earlier_messages)
 
     result = json.loads(reply)
 
