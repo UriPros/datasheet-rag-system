@@ -1,7 +1,6 @@
 """All tunable parameters of LSDatasheet in one place.
 
-In the interview we may be asked to change the number of retrieved chunks or the
-prompt on the spot: keeping every parameter here makes that a one-line change.
+The rest of the code imports them from here, so changing one is a one-line change.
 """
 
 # Paths
