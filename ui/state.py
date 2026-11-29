@@ -1,7 +1,4 @@
-"""
-state.py — LSDatasheet · Chats
-===============================
-Everything the app can DO with the chats. The drawing files (sidebar.py, chat.py) never change
+"""Everything the app can do with the chats. The drawing files (sidebar.py, chat.py) never change
 st.session_state themselves: they call these functions when a button is pressed.
 
 What st.session_state keeps between reruns (every click reruns app.py from the top):
@@ -146,6 +143,6 @@ def add_message(message):
         title = message["content"]
         
         if len(title) > 30:
-            title = title[:30] + "..."      # Takes only 30 char and then ...
+            title = title[:30] + "..."      # Keep only 30 characters and add "..."
         
         chat["title"] = title

@@ -1,7 +1,4 @@
-"""
-chat.py — LSDatasheet · Chat
-=============================
-Draws the active chat: the home screen when it is empty, the header with its PDFs,
+"""Draws the active chat: the home screen when it is empty, the header with its PDFs,
 the messages with their sources and the question box.
 It only draws: every change goes through a function of state.py.
 """
@@ -23,7 +20,7 @@ def render_chat():
     state = st.session_state
     chat = get_active_chat()
 
-    # ── Top: home screen (empty chat) or header ───────────────────────────────
+    # Top: home screen (empty chat) or header
     if len(chat["messages"]) == 0:
         _show_home()
     else:
@@ -32,11 +29,11 @@ def render_chat():
     for error in state.errors:
         st.error(error, icon=":material/error:")
 
-    # ── Messages ──────────────────────────────────────────────────────────────
+    # Messages
     for message in chat["messages"]:
         _show_message(message)
 
-    # ── Question box: blocked until the chat has a PDF ────────────────────────
+    # Question box: blocked until the chat has a PDF
     no_documents = len(chat["documents"]) == 0
     if no_documents:
         st.info("Add a PDF to start asking.", icon=":material/info:")

@@ -1,7 +1,4 @@
-"""
-sidebar.py — LSDatasheet · Sidebar
-===================================
-The list of chats, like Claude or ChatGPT: create a new one, open one, delete one.
+"""The list of chats, like Claude or ChatGPT: create a new one, open one, delete one.
 It only draws: every change goes through a function of state.py.
 """
 
@@ -19,7 +16,7 @@ def render_sidebar():
     with st.sidebar:
         st.image("docs/img/logotype.png", width=150)
 
-        # ── New chat ──────────────────────────────────────────────────────────
+        # New chat
         st.button(
             "New chat",
             icon=":material/add:",
@@ -30,7 +27,7 @@ def render_sidebar():
             on_click=new_chat,
         )
 
-        # ── Chats ─────────────────────────────────────────────────────────────
+        # Chats
         st.subheader(f"Chats · {len(state.chats)}/{MAX_CHATS}")
 
         for chat_id, chat in state.chats.items():
@@ -55,10 +52,10 @@ def render_sidebar():
             if delete_col.button(":material/delete:", key=f"delete-{chat_id}", type="tertiary", help="Delete chat"):
                 _confirm_delete(chat_id)
 
-        # ── Footer ────────────────────────────────────────────────────────────
+        # Footer
         st.divider()
         st.caption(f":material/memory: {LLM_MODEL} · runs locally")
-        st.caption("La Salle 2026 · Oriol • Aleix")
+        st.caption("La Salle 2026 - Oriol and Aleix")
 
 
 @st.dialog("Delete chat")
