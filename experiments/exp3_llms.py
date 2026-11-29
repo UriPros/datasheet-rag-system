@@ -29,7 +29,7 @@ from rag.vector_store import delete_chat, retrieve_chunks
 LLMS = [
     "qwen3.5:4b-q4_K_M",
     "ibm/granite4.1:3b",
-    "hf.co/mradermacher/salamandra-2b-instruct-GGUF:Q4_K_M",
+    "hf.co/mradermacher/salamandra-2b-instruct-GGUF:Q4_K_M",    # from the Barcelona Supercomputing Center
 ]
 
 CHAT_ID = "exp3"
