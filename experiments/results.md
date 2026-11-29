@@ -86,7 +86,6 @@ Notes on latency: "Per answer" includes the errors and the first answer of each 
 
 ## Error analysis
 
-<!-- which questions fail, at which stage (retrieval or LLM) and why -->
 **Retrieval.** With 5 chunks, every configuration finds the right page for every question (Hit@5 = 1.00), so no LLM error comes from missing context. q07 ("static electricity") is the only question that misses the top 3: the question does not use the datasheet's word (ESD).
 
 **Qwen.** q06: the fragment was right, but it swapped the Select logic (HIGH → I0 instead of LOW → I0). q08: it answered 20 mA instead of 16 mA, probably taken from the short-circuit current row (IOS = –20 mA) of the same table. q04: it added a wrong range for the military version.
