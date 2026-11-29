@@ -1,7 +1,5 @@
-"""
-styles.py — LSDatasheet · Custom CSS
-=====================================
-Only what .streamlit/config.toml cannot do: the chat bubbles.
+"""Only what .streamlit/config.toml cannot do: the transparent top bar, the chat bubbles and the footer.
+
 Colours and font come from config.toml.
 """
 
@@ -33,8 +31,8 @@ CHAT_CSS = """
 </style>
 """
 
-FOOTER_CSS = """
+FOOTER_HTML = """
     <p style="text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 2rem;">
-        RAG System © 2026 | Version 1.0
+        LSDatasheet - RAG System © 2026 | Version 1.0
     </p>
 """
