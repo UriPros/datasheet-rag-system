@@ -39,7 +39,7 @@ ollama serve
 ```
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 The app opens at `http://localhost:8501`.
