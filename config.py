@@ -8,12 +8,19 @@ prompt on the spot: keeping every parameter here makes that a one-line change.
 EXAMPLES_DIR = "docs/examples"
 CHROMA_DIR = ".chroma"
 
-# Chunking, counted in words (provisional values until experiment 2 picks the best ones)
+# Chunking, counted in words
 CHUNK_SIZE = 200
 CHUNK_OVERLAP = 40
 
-# Embedding model (provisional until experiment 1 picks the best one)
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+# Embedding model
+EMBEDDING_MODEL = "BAAI/bge-m3"
+
+# LLM
+LLM_MODEL = "qwen3.5:4b-q4_K_M"
+
+# LLM parameters
+TEMPERATURE = 0.1
+MAX_HISTORY = 5
 
 # Retrieval
 TOP_K = 5
@@ -21,11 +28,6 @@ TOP_K = 5
 # Documents loaded at the same time
 MAX_DOCUMENTS = 3    # PDFs per conversation
 MAX_CHATS = 3        # open conversations at the same time
-
-# LLM (chosen in experiment 3)
-LLM_MODEL = "qwen3.5:4b-q4_K_M"  # vs qwen3.5:9b-q4_K_M in experiment 3
-TEMPERATURE = 0.1
-MAX_HISTORY = 5
 
 # Welcome summary (map-reduce): words per block
 SUMMARY_BLOCK_WORDS = 1000

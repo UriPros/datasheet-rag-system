@@ -7,7 +7,7 @@ own (map), and the welcome message is written from those summaries (reduce).
 Contract: summarize(pages, toc=None) -> the welcome message.
 """
 
-from config import SUMMARY_BLOCK_WORDS
+from config import SUMMARY_BLOCK_WORDS, LLM_MODEL, TEMPERATURE
 from rag.llm import ask_llm, WELCOME_PROMPT, SUMMARY_PROMPT
 
 
@@ -18,7 +18,7 @@ def summarize(pages, toc=None):
     if toc is not None:
         
         toc_text = "Table of contents:\n" + "\n".join(toc)
-        welcome = ask_llm(WELCOME_PROMPT, toc_text)
+        welcome = ask_llm(WELCOME_PROMPT, toc_text, LLM_MODEL, TEMPERATURE)
         
         return welcome
 
@@ -39,10 +39,10 @@ def summarize(pages, toc=None):
     # Summary each block
     summaries = []
     for block in blocks:
-        summary = ask_llm(SUMMARY_PROMPT, block)
+        summary = ask_llm(SUMMARY_PROMPT, block, LLM_MODEL, TEMPERATURE)
         summaries.append(summary)
 
     all_summaries = "\n".join(summaries)
-    welcome = ask_llm(WELCOME_PROMPT, all_summaries)
+    welcome = ask_llm(WELCOME_PROMPT, all_summaries, LLM_MODEL, TEMPERATURE)
 
     return welcome
