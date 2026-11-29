@@ -1,7 +1,7 @@
 """Everything about the LLM, in one place: the prompts, the answer format and the call itself.
 
-In the interview we may be asked to edit a prompt on the spot: like config.py for numbers,
-this file is the single place to change them. ask_llm() is the only function that talks to Ollama.
+Like config.py for numbers, this file is the single place to change the prompts.
+ask_llm() is the only function that talks to Ollama.
 """
 
 import ollama
@@ -10,7 +10,7 @@ from rag.errors import LLMError
 
 
 # Rules sent as the "system" message with every question.
-# The last sentence is our own touch: football-style answers that keep the facts intact.
+# The last sentence sets the football commentator style, but the facts must stay the same.
 SYSTEM_PROMPT = (
     "You answer questions about one or more technical documents using ONLY the fragments given. "
 

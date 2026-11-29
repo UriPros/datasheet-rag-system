@@ -8,6 +8,7 @@ Contract: answer(question, chunks, history, model, temperature) -> {"answer": ".
 import json
 
 from config import LLM_MODEL, MAX_HISTORY, TEMPERATURE
+from rag.errors import LLMError
 from rag.llm import ANSWER_FORMAT, SYSTEM_PROMPT, ask_llm
 
 
@@ -27,7 +28,7 @@ def _build_user_message(question, chunks):
         line = f"[{number}] {doc_name}, page {page_number}: {text}"
         lines.append(line)
 
-    # The question in last position, so the model knows what to answer
+    # The question goes last, so the model knows what to answer
     lines.append(f"Question: {question}")
 
     user_message = "\n".join(lines)
@@ -37,9 +38,9 @@ def _build_user_message(question, chunks):
 
 
 def answer(question, chunks, history, model=LLM_MODEL, temperature=TEMPERATURE):
-    """Answer the question from the chunks and return {"answer": "...", "sources": [cited chunks]}. 
+    """Answer the question from the chunks and return {"answer": "...", "sources": [cited chunks]}.
 
-    The prompt asks the model to cite only the fragments it used; the code checks it.
+    The model returns the numbers of the fragments it used, and only numbers of real fragments are kept.
     """
 
     # Chat history (earlier messages)
@@ -50,7 +51,10 @@ def answer(question, chunks, history, model=LLM_MODEL, temperature=TEMPERATURE):
     user_message = _build_user_message(question, chunks)
     reply = ask_llm(SYSTEM_PROMPT, user_message, model, temperature, format=ANSWER_FORMAT, history=earlier_messages)
 
-    result = json.loads(reply)
+    try:
+        result = json.loads(reply)
+    except json.JSONDecodeError:
+        raise LLMError("The model gave a reply that could not be read. Try again.")
 
 
     # Keep only numbers of real fragments, without repeats

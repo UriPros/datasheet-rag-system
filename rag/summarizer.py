@@ -36,7 +36,7 @@ def summarize(pages, toc=None):
         block_text = " ".join(all_words[start:end])
         blocks.append(block_text)
 
-    # Summary each block
+    # Summarise each block
     summaries = []
     for block in blocks:
         summary = ask_llm(SUMMARY_PROMPT, block, LLM_MODEL, TEMPERATURE)

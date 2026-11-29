@@ -1,7 +1,7 @@
 """Errors the user must see.
 
 Every module in rag/ raises these, and the interface catches LSDatasheetError to show the
-message: one except covers every error, even the ones added later.
+message, so a new error class does not need a new except.
 """
 
 

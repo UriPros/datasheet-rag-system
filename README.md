@@ -9,13 +9,13 @@ Oriol Pros and Aleix Catà.
 
 ## Features
 
-- **Chats like Claude or ChatGPT.** Create, open and delete conversations from the sidebar. Each chat has its own PDFs and its own messages.
-- **Up to 3 PDFs per chat.** One question searches all the PDFs of the chat, so you can ask about one of them or compare them ("compare the supply voltage of both chips").
-- **Welcome summary.** When a PDF is ready, the bot writes a short summary of the whole document.
-- **Cited sources.** Every answer shows the document and the page of each fact, and you can open the text of the chunks it used.
-- **Abstention.** If the retrieved chunks do not contain the answer, the bot says the documents do not say it.
-- **Clear errors.** The app tells you if the file is not a PDF, if the PDF has no text (a scanned PDF), or if Ollama is not running.
-- **Football commentator style.** Answers are written like a football radio commentator, but every number and fact stays as in the PDF.
+- Several chats, like in Claude or ChatGPT. You create, open and delete them from the sidebar, and each chat has its own PDFs and messages.
+- Up to 3 PDFs per chat. One question searches all the PDFs of the chat, so you can ask about one of them or compare them ("compare the supply voltage of both chips").
+- A welcome summary of the whole document when a PDF is ready.
+- Cited sources. Every answer shows the document and page of each fragment it used, and you can open their text.
+- If the retrieved chunks do not contain the answer, the bot says the documents do not say it.
+- Clear errors when the file is not a PDF, when the PDF has no text (a scanned PDF), or when Ollama is not running.
+- Answers written like a football radio commentator, but every number and fact stays as in the PDF.
 
 ## Installation
 
@@ -28,11 +28,15 @@ uv pip install -r requirements.txt
 ollama pull qwen3.5:4b-q4_K_M
 ```
 
-The first time you upload a PDF, the embedding model is downloaded from Hugging Face, so you need internet once. After that, everything works offline.
+The first time you upload a PDF, the embedding model (`BAAI/bge-m3`, about 2.3 GB) is downloaded from Hugging Face, so you need internet once and the first PDF takes a few minutes. After that, everything works offline.
 
 ## Running the app
 
-Start Ollama, then run from the project folder:
+Start Ollama (skip this if the Ollama app is already open), then run the app from the project folder in another terminal:
+
+```bash
+ollama serve
+```
 
 ```bash
 streamlit run app.py
@@ -42,7 +46,7 @@ The app opens at `http://localhost:8501`.
 
 ## Configuration
 
-Every parameter lives in `config.py`. Changing one number there changes the whole app:
+Every parameter lives in `config.py`:
 
 | Parameter | Value | What it controls |
 |---|---|---|
@@ -50,9 +54,10 @@ Every parameter lives in `config.py`. Changing one number there changes the whol
 | `MAX_DOCUMENTS` | 3 | PDFs per conversation |
 | `TOP_K` | 5 | Chunks retrieved from each PDF for every question |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | 200 / 40 | Chunk size and overlap, in words |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Model that turns text into vectors |
+| `EMBEDDING_MODEL` | `BAAI/bge-m3` | Model that turns text into vectors (multilingual) |
 | `LLM_MODEL` | `qwen3.5:4b-q4_K_M` | Local LLM that writes the answers |
 | `TEMPERATURE` | 0.1 | Randomness of the LLM |
+| `MAX_HISTORY` | 5 | Previous messages the LLM receives (conversation memory) |
 | `SUMMARY_BLOCK_WORDS` | 1000 | Words per block in the welcome summary |
 
 The prompts live in `rag/llm.py`, in one place, so they are easy to edit.
@@ -79,19 +84,27 @@ experiments/        evaluation scripts, benchmark and results
 docs/               assignment statement, example PDFs and logos
 ```
 
-The backend (`rag/`) does not import Streamlit. The interface (`ui/`) only calls it.
+The backend (`rag/`) does not import Streamlit, so it also works without the interface.
 
 ## How it works
 
-**Preparing a PDF.** The text is extracted page by page with PyMuPDF. Each page is split into chunks of `CHUNK_SIZE` words that share `CHUNK_OVERLAP` words with the next one. A chunk never crosses a page, so every chunk has exactly one page number. Each chunk is turned into a vector and stored in Chroma.
+### Preparing a PDF
 
-**One collection per chat and PDF.** Each PDF of each chat gets its own Chroma collection, named after the chat and the file (`chat-1-74LS157-pdf`). Two chats can hold the same PDF without mixing, and deleting a chat only deletes its own collections. The database is emptied every time the app starts.
+The text is extracted page by page with PyMuPDF. Each page is split into chunks of `CHUNK_SIZE` words that share `CHUNK_OVERLAP` words with the next one. A chunk never crosses a page, so every chunk has exactly one page number. Each chunk is turned into a vector and stored in Chroma.
 
-**Welcome summary.** A long datasheet does not fit in the LLM context, so:
+### One collection per chat and PDF
+
+Each PDF of each chat gets its own Chroma collection, named after the chat and the file (`chat-1-74LS157-pdf`). Two chats can hold the same PDF without mixing, and deleting a chat only deletes its own collections. The database is emptied every time the app starts.
+
+### Welcome summary
+
+A long datasheet does not fit in the LLM context, so:
 - if the PDF has a table of contents, the summary is written from its titles, in one call;
 - if not, the text is cut into blocks of `SUMMARY_BLOCK_WORDS` words, each block is summarised, and the welcome message is written from those summaries (map-reduce).
 
-**Answering a question.** The question is turned into a vector with the same embedding model. The app retrieves the `TOP_K` most similar chunks from each PDF of the chat, so no PDF is left out. The chunks are numbered and sent to the LLM with the question:
+### Answering a question
+
+The question is turned into a vector with the same embedding model. The app retrieves the `TOP_K` most similar chunks from each PDF of the chat, so no PDF is left out. The chunks are numbered and sent to the LLM with the question:
 
 ```
 [1] 74LS157.pdf, page 2: Supply voltage 4.75 V to 5.25 V ...
@@ -99,7 +112,7 @@ The backend (`rag/`) does not import Streamlit. The interface (`ui/`) only calls
 Question: Compare the supply voltage of both chips.
 ```
 
-The LLM replies in JSON with the answer, the numbers of the fragments it used, and a sentence for when the documents do not say it. The code keeps only the numbers of real fragments. If none is left, the app shows the "not found" sentence. The prompt asks, and the code checks.
+The LLM replies in JSON with the answer, the numbers of the fragments it used, and a sentence for when the documents do not say it. The code keeps only the numbers of real fragments. If none is left, the app shows the "not found" sentence.
 
 ## Optional features
 
@@ -110,7 +123,26 @@ The LLM replies in JSON with the answer, the numbers of the fragments it used, a
 
 ## Evaluation
 
-The benchmark questions are in `experiments/data/questions.json`. The experiments compare embedding models (Hit@3, Hit@5), chunking configurations, and local LLMs (accuracy, abstention, latency). Results, hardware and error analysis are in [experiments/results.md](experiments/results.md).
+The benchmark has 13 own questions about `74LS157.pdf` (in English, Catalan and Spanish, 3 of them unanswerable), in `experiments/data/questions.json`. Three experiments, in this order, change one thing at a time:
+
+1. Embedding models (Hit@3, Hit@5, latency): winner `BAAI/bge-m3`.
+2. Chunking configurations (Hit@3, Hit@5): winner 200 words with an overlap of 40.
+3. Local LLMs (accuracy, abstention, latency): winner `qwen3.5:4b-q4_K_M`.
+
+Each experiment reads the winners of the previous ones from `config.py`. Results, hardware and error analysis are in [experiments/results.md](experiments/results.md).
+
+To reproduce them, start Ollama, pull the other two LLMs and run from the project root:
+
+```bash
+ollama pull ibm/granite4.1:3b
+ollama pull hf.co/mradermacher/salamandra-2b-instruct-GGUF:Q4_K_M
+python -m experiments.exp1_embeddings
+python -m experiments.exp2_chunking
+python -m experiments.exp3_llms
+python -m experiments.exp3_llms score
+```
+
+Experiments 1 and 2 write their tables into `results.md` automatically. Experiment 3 has two steps: the first saves the answers in `experiments/data/exp3_answers.json`, where each answer is graded by hand (1, 0.5 or 0); then `score` computes the table and writes it into `results.md`. The first step does not overwrite an existing answers file, so delete it to run again.
 
 ## Use of AI tools
 
@@ -122,8 +154,6 @@ We used them to:
 - write first versions of functions, which we then read, changed and tested;
 - review our code and find bugs;
 - design the logo.
-
-Every member can explain and change any part of the code.
 
 The LLM inside the app does not use any commercial API. It is an open-weight model (`qwen3.5:4b-q4_K_M`) running locally with Ollama, as Section 2 of the statement requires.
 

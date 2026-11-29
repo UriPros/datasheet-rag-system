@@ -1,11 +1,9 @@
 """Embed chunks, store them in the local vector database and search it.
 
-Every PDF of every chat gets its own Chroma collection (its own "box"), named after the chat
-and the file ("chat-1-74LS157-pdf"). So two chats can hold the same PDF without stepping on
-each other, and deleting a chat only deletes its own boxes. At most MAX_DOCUMENTS per chat:
-one more raises TooManyDocumentsError. The database is emptied every time the app starts.
-Each collection remembers which embedding model indexed it, and retrieve_chunks() encodes the
-question with that same model, because vectors from different models are not comparable.
+Every PDF of every chat gets its own Chroma collection, named after the chat and the file
+("chat-1-74LS157-pdf"), so two chats can hold the same PDF and deleting a chat only deletes
+its own collections. Each collection saves its embedding model, because a question must be
+encoded with the same model as the chunks.
 Contract: store_chunks(chunks, chat_id, doc_name, model_name) -> None;
           retrieve_chunks(question, chat_id, doc_name, k) -> k chunks with doc, page and text;
           delete_document(chat_id, doc_name) / delete_chat(chat_id) / clear_all() -> None.
@@ -48,7 +46,7 @@ def _collection_name(chat_id, doc_name):
     name = chat_id + "-"
 
     for char in doc_name:
-        # if char is ascii and letter or digit
+        # if char is an ASCII letter or digit
         if char.isascii() and char.isalnum():
             name += char
         else:
@@ -142,11 +140,11 @@ def retrieve_chunks(question, chat_id, doc_name, k=TOP_K):
     # Encode the question with the same model that stored this document,
     # so the question vector and the chunk vectors are comparable.
     model = _get_model(collection.metadata["model"])
-    question_vector = model.encode([question]) # There is a list of questions (for the query() function), but we only have one, so the result is a list with one element (1 question).
+    question_vector = model.encode([question]) # encode() takes a list of questions. We only have one, so the result is a list with one vector.
 
     result = collection.query(query_embeddings=question_vector, n_results=k)
 
-    # We only asked one question, [0] takes the first result (the only we have).
+    # We only asked one question, [0] takes the first result (the only one we have).
     texts = result["documents"][0]   # ["text of chunk A", "text of chunk B"] --> list of strings
     pages = result["metadatas"][0]   # [{"page": 3}, {"page": 2}] --> list of dicts
 
@@ -157,9 +155,3 @@ def retrieve_chunks(question, chat_id, doc_name, k=TOP_K):
         k_chunks.append({"doc": doc_name, "page": page_number, "text": texts[i]})
 
     return k_chunks
-
-
-
-# Runs only once, when the app first imports this module (not on every Streamlit click),
-# so every session begins with an empty database.
-clear_all()

@@ -51,7 +51,7 @@ ollama pull qwen3.5:4b-q4_K_M
 - Run the app: `streamlit run app.py`
 - Test a module on its own: `python -m rag.ingest docs/examples/74LS157.pdf`
 
-## Current state (2026-11-27)
+## Current state (2026-11-29)
 
 - `rag/`: finished and tested end to end with `qwen3.5:4b-q4_K_M`.
 - `ui/`: finished. Multi-chat like Claude/ChatGPT (`MAX_CHATS`), up to `MAX_DOCUMENTS` PDFs per
@@ -59,8 +59,10 @@ ollama pull qwen3.5:4b-q4_K_M
 - Optional features: 5 tokens done (compare documents 4 + conversation memory 1). More tokens
   (e.g. hybrid search) only if agreed with Aleix after the experiments.
 - `README.md`: written, including the optional-features table.
-- `experiments/`: rewritten from scratch on 2026-11-28 (code written, not run yet). The benchmark
-  has 13 questions (en/ca/es, 3 unanswerable).
+- `experiments/`: rewritten from scratch on 2026-11-28 and run on 2026-11-29. The benchmark
+  has 13 questions about `74LS157.pdf` (en/ca/es, 3 unanswerable). Winners, already in
+  `config.py`: `BAAI/bge-m3`, chunks of 200 words with overlap 40, `qwen3.5:4b-q4_K_M`.
+  `results.md` is finished (tables, hardware, error analysis).
 
 ## Structure
 
@@ -115,19 +117,16 @@ ollama pull qwen3.5:4b-q4_K_M
 ## Pending
 
 - [x] Rewrite the experiments from scratch (`common.py` + `exp1/2/3`), 13-question benchmark.
-- [ ] Run experiment 1: all-MiniLM-L6-v2 (small, fast) vs BAAI/bge-small-en-v1.5 (retrieval)
-      vs BAAI/bge-m3 (multilingual). Then put the winner in `EMBEDDING_MODEL`.
-- [ ] Run experiment 2: chunks of 100/200/400 words (overlap 20%). Then put the winner in
-      `CHUNK_SIZE` and `CHUNK_OVERLAP`.
-- [ ] Experiment 3: `qwen3.5:4b-q4_K_M` vs `ibm/granite4.1:3b` vs `lfm3:1.7b`, all with
-      `think=False`. `lfm3` does not accept `format=` (error 501): `answer()` always sends it,
-      so `rag/` needs a change before lfm3 can answer (until then its answers are saved as errors).
-      Metrics: accuracy, abstention, latency (Hit@k does not depend on the LLM).
-- [ ] Update the comment of `LLM_MODEL` in `config.py` (it still says "vs qwen3.5:9b").
+- [x] Run experiment 1: all-MiniLM-L6-v2 (small, fast) vs BAAI/bge-small-en-v1.5 (retrieval)
+      vs BAAI/bge-m3 (multilingual). Winner `BAAI/bge-m3` (best Hit@3, multilingual).
+- [x] Run experiment 2: chunks of 100/200/400 words (overlap 20%). Winner 200/40: 400 only
+      reaches Hit@3 = 1.00 because the 3-page PDF becomes 3 chunks.
+- [x] Experiment 3: `qwen3.5:4b-q4_K_M` vs `ibm/granite4.1:3b` vs
+      `hf.co/mradermacher/salamandra-2b-instruct-GGUF:Q4_K_M` (Salamandra, BSC), all with
+      `think=False`. Graded by hand in `data/exp3_answers.json`. Winner Qwen (accuracy 0.75).
+- [x] Update the comment of `LLM_MODEL` in `config.py`.
 - [x] Optional features: 5 tokens (compare two documents 4, conversation memory 1).
-- [ ] Finish `experiments/results.md` (tables, hardware, error analysis). Known error for the
-      analysis: "How many GPIO pins does the ESP32 have?" is answered as not found because the
-      retrieved chunks do not contain it (embedding model / chunk size).
+- [x] Finish `experiments/results.md` (tables, hardware, error analysis).
 
 ## Code conventions
 

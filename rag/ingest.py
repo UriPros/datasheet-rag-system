@@ -45,12 +45,11 @@ def load_pdf(source):
         texts.append(page["text"])
 
 
+    doc.close()
+
     full_text = "".join(texts).strip()
     if not full_text:
         raise NoTextError("The PDF has no extractable text. It may be a scanned, image-only PDF.")
-
-
-    doc.close()
 
     return pages
 

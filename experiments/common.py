@@ -114,7 +114,7 @@ def run_retrieval(questions, chat_id, model_name, size, overlap):
         })
 
     # Empty the chat so the next configuration starts from zero
-    delete_chat(chat_id) #every model starts with "exp1", so it cleans the chat for the next model
+    delete_chat(chat_id)    # every configuration uses the same chat id ("exp1" or "exp2")
 
     return prepare_times, results
 

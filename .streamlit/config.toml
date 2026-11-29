@@ -1,4 +1,4 @@
-# Visual theme of LSDatasheet. Colours come from assets/logo.png.
+# Visual theme of LSDatasheet. Colours come from docs/img/logo.png.
 
 [theme]
 base = "light"
