@@ -1,13 +1,9 @@
 # LSDatasheet — instructions for AI coding assistants
 
-Shared with the group on GitHub (removed before the submission). Codex reads it directly;
-Claude Code reads it through `CLAUDE.md`.
-
 ## The project
 
 Final project of Deep Learning & Neural Networks (La Salle, 2026/27). Submission: 2026-11-29.
-Group: Oriol Pros and Aleix Catà. Since 2026-11-27 Oriol finishes the project on his own,
-including `ui/` and the experiments.
+Group: Oriol Pros and Aleix Catà.
 
 A local Streamlit web app that does RAG over technical PDFs: upload PDFs, split them into chunks,
 embed them, store them in a local vector database, and answer questions with a local LLM that
@@ -23,7 +19,7 @@ cites the pages it used. Full statement: `docs/LSDatasheet.pdf`. Read it before 
 - If the retrieved chunks do not contain the answer, the app says so instead of inventing one.
 - Every member must be able to explain and modify any part of the code in the interview.
 
-## How to help (Oriol's preferences)
+## How to help
 
 - This is graded, with an individual interview on the code. Explain the why of every change.
 - One idea at a time, with a concrete example and a short question to check it was understood.
@@ -37,7 +33,7 @@ cites the pages it used. Full statement: `docs/LSDatasheet.pdf`. Read it before 
 - User-facing sentences are written by the LLM (football commentator style). Exceptions: error
   messages, warnings and short interface labels.
 - Ask before adding a dependency, changing the structure or changing the data contracts below.
-- Never commit or push. Oriol does that himself.
+- Never commit or push.
 
 ## Setup and run
 
