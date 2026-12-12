@@ -1,6 +1,10 @@
+<p align="center"><img src="docs/img/logotype.png" alt="LSDatasheet" width="320"></p>
+
 # LSDatasheet
 
 LSDatasheet is a local web app to chat with technical PDFs. You upload a datasheet, ask questions, and every answer says which pages it comes from. If the PDF does not say it, the app says so instead of inventing an answer.
+
+![LSDatasheet answering a question about the Attention paper, with the cited pages](docs/img/screenshot.png)
 
 Everything runs on your computer. The LLM runs with Ollama, the embedding model is open source, and the vector database is stored on disk.
 
